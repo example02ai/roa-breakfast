@@ -1,5 +1,5 @@
 // 로아 아침밥 - 오프라인 캐시용 서비스워커
-const CACHE = "roa-breakfast-v1";
+const CACHE = "roa-breakfast-v2";
 const ASSETS = [
   "./",
   "./index.html",

@@ -51,7 +51,7 @@ const Sun = I(<><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l
 const RotateCcw = I(<><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></>);
 const Star = (props) => (<svg className="icon" width={props.s||16} height={props.s||16} viewBox="0 0 24 24" fill={props.fill||"none"} stroke={props.c||"currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={props.style}><polygon points="12 2 15 9 22 9.3 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9.3 9 9"/></svg>);
 const Check = I(<path d="M20 6 9 17l-5-5"/>);
-const Settings = I(<><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 6.6 19l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 12a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 6 6.6l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 12 3a2 2 0 1 1 4 0v.1A1.6 1.6 0 0 0 19 6l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.4 1.8"/>);
+const Settings = I(<><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 6.6 19l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 12a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 6 6.6l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 12 3a2 2 0 1 1 4 0v.1A1.6 1.6 0 0 0 19 6l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.4 1.8"/></>);
 const History = I(<><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></>);
 const X = I(<path d="M18 6 6 18M6 6l12 12"/>);
 const Clock = I(<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>);
@@ -87,19 +87,19 @@ const MENU_DB = [
   { id: "m11", name: "베이컨치즈머핀+오이", emoji: "🥓", kcal: 450, protein: 20, minutes: 7, ingredients: ["잉글리시머핀", "베이컨 1장", "슬라이스치즈", "계란 1개", "오이 1/3개"], tags: ["계란류", "유제품", "빵류", "채소"], difficulty: "보통", plateType: "bagel",
     steps: ["머핀을 반으로 갈라 굽는다", "베이컨·계란 후라이를 굽는다", "치즈와 끼우고 오이스틱을 곁들인다"] },
   { id: "m12", name: "단호박치즈스프+식빵", emoji: "🎃", kcal: 370, protein: 12, minutes: 5, ingredients: ["단호박스프(즉석)", "슬라이스치즈", "식빵 1장"], tags: ["유제품", "빵류", "채소"], difficulty: "초간단", plateType: "bowl",
-    steps: ["즉석 단호박스프를 데운다", "치즈를 올려 살짝 녹인다", "식빵을 곁들인다"] },
+    steps: ["갉석 단호박스프를 데운다", "치즈를 바른다", "식빵을 곁들인다"] },
   { id: "m13", name: "요거트견과바나나볼", emoji: "🍯", kcal: 360, protein: 14, minutes: 3, ingredients: ["그릭요거트", "다진 견과류", "바나나", "꿀"], tags: ["유제품", "견과류", "과일류"], difficulty: "초간단", plateType: "bowl",
     steps: ["요거트를 그릇에 담는다", "견과류·바나나를 올린다", "꿀을 살짝 뿌린다"] },
   { id: "m14", name: "치즈핫샌드+방울토마토", emoji: "🥖", kcal: 430, protein: 16, minutes: 6, ingredients: ["식빵 2장", "슬라이스치즈 2장", "버터", "방울토마토 5알"], tags: ["빵류", "유제품", "채소"], difficulty: "초간단", plateType: "sandwich",
     steps: ["식빵 사이에 치즈를 끼운다", "겉면에 버터를 바른다", "양면을 굽고 방울토마토를 곁들인다"] },
   { id: "m15", name: "감자계란볼+애호박", emoji: "🥔", kcal: 370, protein: 15, minutes: 8, ingredients: ["삶은 감자", "계란 1개", "치즈가루", "애호박 약간"], tags: ["계란류", "유제품", "채소"], difficulty: "보통", plateType: "plate",
-    steps: ["삶은 감자를 으깬다", "다진 애호박·계란·치즈가루를 섞는다", "동글동글 빚어 완성한다"] },
-  { id: "m16", name: "우유+치즈크래커+사과", emoji: "🍎", kcal: 340, protein: 10, minutes: 2, ingredients: ["우유 1컵", "치즈크래커", "사과 1/2개"], tags: ["유제품", "과일류"], difficulty: "초간단", plateType: "plate",
-    steps: ["사과를 얇게 슬라이스한다", "치즈크래커와 함께 담는다", "우유를 곁들인다"] },
-  { id: "m17", name: "버터계란간장밥+김", emoji: "🍚", kcal: 420, protein: 14, minutes: 5, ingredients: ["밥 1공기", "버터", "계란 1개", "간장 약간", "구운 김"], tags: ["계란류", "유제품"], difficulty: "초간단", plateType: "rice",
-    steps: ["팬에 버터를 녹여 밥을 볶는다", "계란을 넣어 반숙으로 비빈다", "간장을 살짝 두르고 김에 싸 먹는다"] },
-  { id: "m18", name: "참치마요덮밥+오이", emoji: "🍙", kcal: 430, protein: 22, minutes: 5, ingredients: ["밥 1공기", "참치캔", "마요네즈", "김가루", "오이 1/3개"], tags: ["채소"], difficulty: "초간단", plateType: "rice",
-    steps: ["참치 기름을 빼고 마요네즈와 섞는다", "밥 위에 올린다", "김가루를 뿌리고 오이스틱을 곁들인다"] },
+    steps: ["삶은 감자를 으깬다", "다진 애호박·계란·치즈가루 바른다", "롙글롙글 빚어 완성한다"] },
+  { id: "m16", name: "우유+치즈크래커+사과", emoji: "🍎", kcal: 340, protein: 10, minutes: 2, ingredients: ["우유 1컵", "치즈크래커", "사과 1/¨"], tags: ["유제품", "과일류"], difficulty: "초간단", plateType: "plate",
+    steps: ["사과를 얀게 슬라이를 우유를 곁들인다"] },
+  { id: "m17", name: "버터계란간장밥+김", emoji: "🍚", kcal: 420, protein: 14, minutes: 5, ingredients: ["밥 1공기", "버터", "계란 1개", "간장 약간", "구울 김"], tags: ["계란류", "유제품"], difficulty: "초간단", plateType: "rice",
+    steps: ["팬에 버터를 반숙으로 밥을 볶는다", "계란을 넣어 반숙으로 비빈다", "괄장을 살짝 두굴고 김에 싸 븩k��"] },
+  { id: "m18", name: "참치맦요덮밥+오이", emoji: "🍙", kcal: 430, protein: 22, minutes: 5, ingredients: ["밥 1공기", "참치캔", "뷈요네즈", "김가루", "오이 1/3개"], tags: ["채소"], difficulty: "초간단", plateType: "rice",
+    steps: ["참치 기름을 빼고 맘요네즈은 임는다", "밥 위에 올린다", "김가루 를 뿌린고 오이스틱을 곁들인다"] },
   { id: "m19", name: "치즈계란볶음밥+당근", emoji: "🍳", kcal: 440, protein: 18, minutes: 7, ingredients: ["밥 1공기", "계란 1개", "슬라이스치즈", "버터", "다진 당근"], tags: ["계란류", "유제품", "채소"], difficulty: "초간단", plateType: "rice",
     steps: ["버터에 다진 당근을 볶는다", "밥·계란을 넣어 볶는다", "치즈를 올려 녹이고 비빈다"] },
   { id: "m20", name: "김가루버터밥+계란", emoji: "🍚", kcal: 400, protein: 13, minutes: 4, ingredients: ["밥 1공기", "버터", "김가루", "간장 약간", "계란 1개"], tags: ["유제품", "계란류"], difficulty: "초간단", plateType: "rice",
@@ -126,7 +126,7 @@ const MENU_DB = [
     steps: ["감자를 갈아 부침가루와 섞는다", "팬에 얇게 부친다", "치즈를 올려 반 접는다"] },
   { id: "m31", name: "블루베리팬케이크", emoji: "🥞", kcal: 430, protein: 12, minutes: 9, ingredients: ["핫케이크가루", "우유", "계란 1개", "블루베리", "버터"], tags: ["빵류", "유제품", "계란류", "과일류"], difficulty: "보통", plateType: "toast",
     steps: ["가루에 우유·계란을 섞는다", "버터 팬에 반죽을 올려 굽는다", "블루베리를 얹어 낸다"] },
-  { id: "m32", name: "김치볶음밥+계란", emoji: "🍚", kcal: 440, protein: 14, minutes: 8, ingredients: ["밥 1공기", "잘게 썬 김치(순한맛)", "계란 1개", "참기름"], tags: ["계란류", "채소"], difficulty: "초간단", plateType: "rice",
+  { id: "m32", name: "김치볶음밥+계란", emoji: "🍚", kcal: 440, protein: 14, minutes: 8, ingredients: ["밥 1공기", "얘게 썬 김치(순한맛)", "계란 1개", "참기름"], tags: ["계란류", "채소"], difficulty: "초간단", plateType: "rice",
     steps: ["김치를 잘게 썰어 볶는다", "밥을 넣고 함께 볶는다", "계란 후라이를 올린다"] },
   { id: "m33", name: "고구마피자토스트", emoji: "🍕", kcal: 450, protein: 14, minutes: 8, ingredients: ["식빵 1장", "으깬 고구마", "모짜렐라치즈", "옥수수 약간"], tags: ["유제품", "빵류", "채소"], difficulty: "보통", plateType: "toast",
     steps: ["식빵에 으깬 고구마를 바른다", "옥수수·모짜렐라를 올린다", "치즈가 녹을 때까지 굽는다"] },
@@ -363,7 +363,7 @@ function App(){
 
 ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
 
-// 서비스워커 등록 (오프라인 지원)
+// 서비스워커 등록 (오프라인에서도 앱 실행)
 if("serviceWorker" in navigator){ window.addEventListener("load",()=>{ navigator.serviceWorker.register("./service-worker.js").catch(()=>{}); }); }
 </script>
 </body>
