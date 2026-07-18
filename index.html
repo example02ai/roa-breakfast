@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#E8590C" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="로아 아침밥" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<title>로아 아침밥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js" crossorigin></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; }
+  body {
+    font-family: 'Gowun Dodum', sans-serif;
+    background: linear-gradient(180deg, #FFE4C4 0%, #FFF6EA 45%, #FFF9F2 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    -webkit-user-select: none; user-select: none;
+    overscroll-behavior-y: none;
+  }
+  #root { min-height: 100vh; }
+  .display-font { font-family: 'Do Hyeon', sans-serif; }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  .safe-top { padding-top: calc(env(safe-area-inset-top) + 20px); }
+  .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+  .toast-bottom { bottom: calc(env(safe-area-inset-bottom) + 20px); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  .icon { display:inline-block; vertical-align:middle; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useCallback } = React;
+
+// ── 간단 아이콘 (lucide 대체 인라인 SVG) ──
+const I = (path, extra) => (props) => (
+  <svg className="icon" width={props.s||16} height={props.s||16} viewBox="0 0 24 24" fill="none"
+    stroke={props.c||"currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    style={props.style}>{path}{extra}</svg>
+);
+const Sun = I(<><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></>);
+const RotateCcw = I(<><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></>);
+const Star = (props) => (<svg className="icon" width={props.s||16} height={props.s||16} viewBox="0 0 24 24" fill={props.fill||"none"} stroke={props.c||"currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={props.style}><polygon points="12 2 15 9 22 9.3 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9.3 9 9"/></svg>);
+const Check = I(<path d="M20 6 9 17l-5-5"/>);
+const Settings = I(<><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 6.6 19l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3 12a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 6 6.6l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 12 3a2 2 0 1 1 4 0v.1A1.6 1.6 0 0 0 19 6l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.4 1.8"/>);
+const History = I(<><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></>);
+const X = I(<path d="M18 6 6 18M6 6l12 12"/>);
+const Clock = I(<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>);
+const Flame = I(<path d="M12 2s4 4 4 8a4 4 0 0 1-8 0c0-1 .5-2 .5-2S8 10 8 12a4 4 0 0 0 8 0c0-4-4-10-4-10Z"/>);
+const Beef = I(<><circle cx="12.5" cy="8.5" r="2.5"/><path d="M12.5 2a6.5 6.5 0 0 0-6.22 4.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3A6.5 6.5 0 0 0 12.5 2Z"/></>);
+const Sparkles = I(<path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5z"/>);
+const Undo2 = I(<><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-1"/></>);
+const ChevronDown = I(<path d="m6 9 6 6 6-6"/>);
+const ChevronUp = I(<path d="m18 15-6-6-6 6"/>);
+const Download = I(<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></>);
+
+const MENU_DB = [
+  { id: "m1", name: "치즈계란토스트+오이스틱", emoji: "🍳", kcal: 400, protein: 16, minutes: 6, ingredients: ["식빵 2장", "계란 1개", "슬라이스치즈 1장", "버터", "오이 1/3개"], tags: ["계란류", "유제품", "빵류", "채소"], difficulty: "초간단", plateType: "toast",
+    steps: ["식빵 양면에 버터를 얇게 발라 굽는다", "계란 후라이를 만든다", "치즈·계란을 끼우고 오이스틱을 곁들인다"] },
+  { id: "m2", name: "바나나땅콩버터샌드", emoji: "🥪", kcal: 410, protein: 12, minutes: 4, ingredients: ["식빵 2장", "땅콩버터", "바나나 1/2개", "꿀"], tags: ["빵류", "견과류", "과일류"], difficulty: "초간단", plateType: "sandwich",
+    steps: ["식빵에 땅콩버터를 바른다", "바나나를 썰어 올린다", "꿀을 살짝 뿌리고 덮는다"] },
+  { id: "m3", name: "치즈스크램블+방울토마토+우유", emoji: "🥚", kcal: 370, protein: 20, minutes: 5, ingredients: ["계란 2개", "슬라이스치즈", "우유 1컵", "방울토마토 5알"], tags: ["계란류", "유제품", "채소"], difficulty: "초간단", plateType: "plate",
+    steps: ["계란을 풀어 잘게 자른 치즈를 섞는다", "약불에서 부드럽게 스크램블한다", "방울토마토·우유와 함께 낸다"] },
+  { id: "m4", name: "아보카도크림치즈베이글", emoji: "🥯", kcal: 420, protein: 13, minutes: 5, ingredients: ["베이글", "크림치즈", "아보카도 1/4개"], tags: ["빵류", "유제품", "과일류", "채소"], difficulty: "초간단", plateType: "bagel",
+    steps: ["베이글을 반으로 갈라 살짝 굽는다", "크림치즈를 바른다", "으깬 아보카도를 올린다"] },
+  { id: "m5", name: "그릭요거트그래놀라볼", emoji: "🥣", kcal: 360, protein: 15, minutes: 3, ingredients: ["그릭요거트", "그래놀라", "꿀", "블루베리"], tags: ["유제품", "견과류", "과일류"], difficulty: "초간단", plateType: "bowl",
+    steps: ["그릭요거트를 그릇에 담는다", "그래놀라·블루베리를 올린다", "꿀을 한 바퀴 두른다"] },
+  { id: "m6", name: "치즈계란말이+애호박", emoji: "🍳", kcal: 390, protein: 18, minutes: 7, ingredients: ["계란 2개", "슬라이스치즈", "애호박 약간", "밥 1/2공기"], tags: ["계란류", "유제품", "채소"], difficulty: "보통", plateType: "plate",
+    steps: ["애호박을 잘게 다져 계란물에 섞는다", "치즈를 넣고 돌돌 말아 계란말이를 만든다", "밥과 함께 낸다"] },
+  { id: "m7", name: "고구마치즈매시+우유", emoji: "🍠", kcal: 350, protein: 11, minutes: 6, ingredients: ["삶은 고구마", "슬라이스치즈", "우유 1컵"], tags: ["유제품"], difficulty: "보통", plateType: "bowl",
+    steps: ["삶은 고구마를 포크로 으깬다", "우유를 약간 넣어 부드럽게 섞는다", "치즈를 올려 30초 데우고 우유를 곁들인다"] },
+  { id: "m8", name: "우유식빵프렌치토스트+딸기", emoji: "🍞", kcal: 440, protein: 15, minutes: 8, ingredients: ["식빵 2장", "계란 1개", "우유", "버터", "딸기 3알"], tags: ["계란류", "유제품", "빵류", "과일류"], difficulty: "보통", plateType: "toast",
+    steps: ["계란·우유를 섞어 식빵을 적신다", "버터 팬에 양면을 노릇하게 굽는다", "딸기를 곁들인다"] },
+  { id: "m9", name: "치즈오믈렛+방울토마토", emoji: "🧀", kcal: 390, protein: 19, minutes: 6, ingredients: ["계란 2개", "슬라이스치즈", "방울토마토", "시금치 약간"], tags: ["계란류", "유제품", "채소"], difficulty: "보통", plateType: "plate",
+    steps: ["시금치를 잘게 썰어 계란물에 섞는다", "치즈를 넣고 오믈렛을 만든다", "방울토마토를 곁들인다"] },
+  { id: "m10", name: "누텔라바나나토스트+우유", emoji: "🍌", kcal: 410, protein: 11, minutes: 5, ingredients: ["식빵 2장", "누텔라", "바나나 1/2개", "우유 1컵"], tags: ["빵류", "과일류", "유제품"], difficulty: "초간단", plateType: "toast",
+    steps: ["식빵을 살짝 굽는다", "누텔라를 얇게 바른다", "바나나를 올리고 우유를 곁들인다"] },
+  { id: "m11", name: "베이컨치즈머핀+오이", emoji: "🥓", kcal: 450, protein: 20, minutes: 7, ingredients: ["잉글리시머핀", "베이컨 1장", "슬라이스치즈", "계란 1개", "오이 1/3개"], tags: ["계란류", "유제품", "빵류", "채소"], difficulty: "보통", plateType: "bagel",
+    steps: ["머핀을 반으로 갈라 굽는다", "베이컨·계란 후라이를 굽는다", "치즈와 끼우고 오이스틱을 곁들인다"] },
+  { id: "m12", name: "단호박치즈스프+식빵", emoji: "🎃", kcal: 370, protein: 12, minutes: 5, ingredients: ["단호박스프(즉석)", "슬라이스치즈", "식빵 1장"], tags: ["유제품", "빵류", "채소"], difficulty: "초간단", plateType: "bowl",
+    steps: ["즉석 단호박스프를 데운다", "치즈를 올려 살짝 녹인다", "식빵을 곁들인다"] },
+  { id: "m13", name: "요거트견과바나나볼", emoji: "🍯", kcal: 360, protein: 14, minutes: 3, ingredients: ["그릭요거트", "다진 견과류", "바나나", "꿀"], tags: ["유제품", "견과류", "과일류"], difficulty: "초간단", plateType: "bowl",
+    steps: ["요거트를 그릇에 담는다", "견과류·바나나를 올린다", "꿀을 살짝 뿌린다"] },
+  { id: "m14", name: "치즈핫샌드+방울토마토", emoji: "🥖", kcal: 430, protein: 16, minutes: 6, ingredients: ["식빵 2장", "슬라이스치즈 2장", "버터", "방울토마토 5알"], tags: ["빵류", "유제품", "채소"], difficulty: "초간단", plateType: "sandwich",
+    steps: ["식빵 사이에 치즈를 끼운다", "겉면에 버터를 바른다", "양면을 굽고 방울토마토를 곁들인다"] },
+  { id: "m15", name: "감자계란볼+애호박", emoji: "🥔", kcal: 370, protein: 15, minutes: 8, ingredients: ["삶은 감자", "계란 1개", "치즈가루", "애호박 약간"], tags: ["계란류", "유제품", "채소"], difficulty: "보통", plateType: "plate",
+    steps: ["삶은 감자를 으깬다", "다진 애호박·계란·치즈가루를 섞는다", "동글동글 빚어 완성한다"] },
+  { id: "m16", name: "우유+치즈크래커+사과", emoji: "🍎", kcal: 340, protein: 10, minutes: 2, ingredients: ["우유 1컵", "치즈크래커", "사과 1/2개"], tags: ["유제품", "과일류"], difficulty: "초간단", plateType: "plate",
+    steps: ["사과를 얇게 슬라이스한다", "치즈크래커와 함께 담는다", "우유를 곁들인다"] },
+  { id: "m17", name: "버터계란간장밥+김", emoji: "🍚", kcal: 420, protein: 14, minutes: 5, ingredients: ["밥 1공기", "버터", "계란 1개", "간장 약간", "구운 김"], tags: ["계란류", "유제품"], difficulty: "초간단", plateType: "rice",
+    steps: ["팬에 버터를 녹여 밥을 볶는다", "계란을 넣어 반숙으로 비빈다", "간장을 살짝 두르고 김에 싸 먹는다"] },
+  { id: "m18", name: "참치마요덮밥+오이", emoji: "🍙", kcal: 430, protein: 22, minutes: 5, ingredients: ["밥 1공기", "참치캔", "마요네즈", "김가루", "오이 1/3개"], tags: ["채소"], difficulty: "초간단", plateType: "rice",
+    steps: ["참치 기름을 빼고 마요네즈와 섞는다", "밥 위에 올린다", "김가루를 뿌리고 오이스틱을 곁들인다"] },
+  { id: "m19", name: "치즈계란볶음밥+당근", emoji: "🍳", kcal: 440, protein: 18, minutes: 7, ingredients: ["밥 1공기", "계란 1개", "슬라이스치즈", "버터", "다진 당근"], tags: ["계란류", "유제품", "채소"], difficulty: "초간단", plateType: "rice",
+    steps: ["버터에 다진 당근을 볶는다", "밥·계란을 넣어 볶는다", "치즈를 올려 녹이고 비빈다"] },
+  { id: "m20", name: "김가루버터밥+계란", emoji: "🍚", kcal: 400, protein: 13, minutes: 4, ingredients: ["밥 1공기", "버터", "김가루", "간장 약간", "계란 1개"], tags: ["유제품", "계란류"], difficulty: "초간단", plateType: "rice",
+    steps: ["뜨거운 밥에 버터를 올려 녹인다", "계란 후라이를 올린다", "김가루·간장을 조금 넣어 비빈다"] },
+  { id: "m21", name: "스팸계란덮밥+상추", emoji: "🍱", kcal: 460, protein: 20, minutes: 7, ingredients: ["밥 1공기", "스팸(저염)", "계란 1개", "상추 몇 장"], tags: ["계란류", "채소"], difficulty: "초간단", plateType: "rice",
+    steps: ["스팸을 얇게 썰어 굽는다(기름 닦기)", "계란 후라이를 만든다", "밥 위에 올리고 상추에 싸 먹는다"] },
+  { id: "m22", name: "소시지야채볶음밥", emoji: "🍛", kcal: 420, protein: 15, minutes: 8, ingredients: ["밥 1공기", "다진 소시지", "냉동야채(당근·완두)", "케찹 약간"], tags: ["채소"], difficulty: "초간단", plateType: "rice",
+    steps: ["소시지·냉동야채를 볶는다", "밥을 넣고 함께 볶는다", "케찹을 조금 넣어 비빈다"] },
+  { id: "m23", name: "달걀비빔국수", emoji: "🍜", kcal: 430, protein: 16, minutes: 9, ingredients: ["소면 1인분", "계란 1개", "참기름", "간장 약간", "오이채"], tags: ["계란류", "채소"], difficulty: "보통", plateType: "bowl",
+    steps: ["소면을 삶아 찬물에 헹군다", "계란 지단을 부쳐 채썬다", "참기름·간장에 비비고 오이채·지단을 올린다"] },
+  { id: "m24", name: "크림치즈롤빵+딸기", emoji: "🍓", kcal: 400, protein: 11, minutes: 3, ingredients: ["모닝빵 2개", "크림치즈", "딸기 3알"], tags: ["빵류", "유제품", "과일류"], difficulty: "초간단", plateType: "bagel",
+    steps: ["모닝빵을 반으로 가른다", "크림치즈를 바른다", "딸기를 썰어 끼운다"] },
+  { id: "m25", name: "감자수프+치즈토스트", emoji: "🥣", kcal: 420, protein: 14, minutes: 6, ingredients: ["즉석 감자수프", "식빵 1장", "슬라이스치즈"], tags: ["유제품", "빵류"], difficulty: "초간단", plateType: "bowl",
+    steps: ["감자수프를 데운다", "식빵에 치즈를 올려 굽는다", "토스트를 수프에 곁들인다"] },
+  { id: "m26", name: "계란찜+밥", emoji: "🍲", kcal: 380, protein: 18, minutes: 8, ingredients: ["계란 2개", "밥 1공기", "대파 약간", "참기름"], tags: ["계란류"], difficulty: "보통", plateType: "bowl",
+    steps: ["계란에 물·대파를 넣어 푼다", "전자레인지에 3분 돌려 계란찜을 만든다", "참기름을 두르고 밥과 낸다"] },
+  { id: "m27", name: "햄치즈오믈렛+식빵", emoji: "🍳", kcal: 440, protein: 22, minutes: 7, ingredients: ["계란 2개", "햄", "슬라이스치즈", "식빵 1장"], tags: ["계란류", "유제품", "빵류"], difficulty: "보통", plateType: "plate",
+    steps: ["햄을 잘게 썰어 계란물에 섞는다", "치즈를 넣고 오믈렛을 만든다", "식빵을 곁들인다"] },
+  { id: "m28", name: "바나나오트밀", emoji: "🥣", kcal: 370, protein: 13, minutes: 5, ingredients: ["오트밀", "우유 1컵", "바나나 1/2개", "꿀"], tags: ["유제품", "과일류"], difficulty: "초간단", plateType: "bowl",
+    steps: ["오트밀에 우유를 붓고 2분 데운다", "바나나를 썰어 올린다", "꿀을 살짝 두른다"] },
+  { id: "m29", name: "주먹밥(참치·계란)", emoji: "🍙", kcal: 410, protein: 17, minutes: 8, ingredients: ["밥 1공기", "참치캔", "계란 1개", "김가루", "참기름"], tags: ["계란류"], difficulty: "보통", plateType: "rice",
+    steps: ["밥에 참치·으깬 삶은계란·김가루를 섞는다", "참기름을 넣어 조물조물 뭉친다", "한입 크기로 빚는다"] },
+  { id: "m30", name: "치즈감자전", emoji: "🥔", kcal: 400, protein: 12, minutes: 9, ingredients: ["감자 1개", "슬라이스치즈", "부침가루 약간"], tags: ["유제품"], difficulty: "보통", plateType: "plate",
+    steps: ["감자를 갈아 부침가루와 섞는다", "팬에 얇게 부친다", "치즈를 올려 반 접는다"] },
+  { id: "m31", name: "블루베리팬케이크", emoji: "🥞", kcal: 430, protein: 12, minutes: 9, ingredients: ["핫케이크가루", "우유", "계란 1개", "블루베리", "버터"], tags: ["빵류", "유제품", "계란류", "과일류"], difficulty: "보통", plateType: "toast",
+    steps: ["가루에 우유·계란을 섞는다", "버터 팬에 반죽을 올려 굽는다", "블루베리를 얹어 낸다"] },
+  { id: "m32", name: "김치볶음밥+계란", emoji: "🍚", kcal: 440, protein: 14, minutes: 8, ingredients: ["밥 1공기", "잘게 썬 김치(순한맛)", "계란 1개", "참기름"], tags: ["계란류", "채소"], difficulty: "초간단", plateType: "rice",
+    steps: ["김치를 잘게 썰어 볶는다", "밥을 넣고 함께 볶는다", "계란 후라이를 올린다"] },
+  { id: "m33", name: "고구마피자토스트", emoji: "🍕", kcal: 450, protein: 14, minutes: 8, ingredients: ["식빵 1장", "으깬 고구마", "모짜렐라치즈", "옥수수 약간"], tags: ["유제품", "빵류", "채소"], difficulty: "보통", plateType: "toast",
+    steps: ["식빵에 으깬 고구마를 바른다", "옥수수·모짜렐라를 올린다", "치즈가 녹을 때까지 굽는다"] },
+  { id: "m34", name: "요거트과일시리얼볼", emoji: "🍇", kcal: 360, protein: 12, minutes: 3, ingredients: ["플레인요거트", "시리얼", "포도·키위", "꿀"], tags: ["유제품", "과일류"], difficulty: "초간단", plateType: "bowl",
+    steps: ["요거트를 담는다", "시리얼·과일을 올린다", "꿀을 살짝 두른다"] },
+  { id: "m35", name: "계란빵(머핀틀)", emoji: "🧁", kcal: 400, protein: 15, minutes: 10, ingredients: ["핫케이크가루", "계란 3개", "우유", "햄"], tags: ["계란류", "빵류", "유제품"], difficulty: "보통", plateType: "bagel",
+    steps: ["가루에 우유를 섞어 틀에 붓는다", "계란을 하나씩 깨 넣고 햄을 올린다", "전자레인지에 4분 돌린다"] },
+  { id: "m36", name: "새우볶음밥", emoji: "🍤", kcal: 430, protein: 19, minutes: 9, ingredients: ["밥 1공기", "냉동새우", "계란 1개", "대파", "굴소스 약간"], tags: ["계란류", "채소"], difficulty: "보통", plateType: "rice",
+    steps: ["새우·대파를 볶는다", "밥·계란을 넣어 볶는다", "굴소스로 살짝 간한다"] },
+  { id: "m37", name: "프렌치토스트롤+바나나", emoji: "🍌", kcal: 420, protein: 13, minutes: 8, ingredients: ["식빵 2장", "계란 1개", "우유", "바나나", "버터"], tags: ["계란류", "유제품", "빵류", "과일류"], difficulty: "보통", plateType: "toast",
+    steps: ["식빵을 밀대로 납작하게 민다", "바나나를 넣고 돌돌 만다", "계란물을 입혀 버터에 굴려 굽는다"] },
+  { id: "m38", name: "치즈리조또(간편)", emoji: "🍚", kcal: 440, protein: 16, minutes: 10, ingredients: ["밥 1공기", "우유", "모짜렐라치즈", "브로콜리 약간"], tags: ["유제품", "채소"], difficulty: "보통", plateType: "bowl",
+    steps: ["팬에 밥·우유를 넣고 끓인다", "다진 브로콜리를 넣는다", "치즈를 넣어 걸쭉하게 저어낸다"] },
+  { id: "m39", name: "미니핫도그+케첩", emoji: "🌭", kcal: 410, protein: 14, minutes: 6, ingredients: ["미니소시지", "핫도그빵", "케첩", "오이피클"], tags: ["빵류", "채소"], difficulty: "초간단", plateType: "sandwich",
+    steps: ["소시지를 굽는다", "빵에 끼운다", "케첩과 오이피클을 곁들인다"] },
+  { id: "m40", name: "단호박치즈범벅", emoji: "🎃", kcal: 380, protein: 13, minutes: 7, ingredients: ["삶은 단호박", "슬라이스치즈", "우유", "견과류"], tags: ["유제품", "견과류", "채소"], difficulty: "초간단", plateType: "bowl",
+    steps: ["삶은 단호박을 으깬다", "우유·치즈를 넣어 부드럽게 섞는다", "견과류를 뿌린다"] },
+];
+
+function PlateArt({ type }) {
+  const rim="#FFC145", base="#FFF6EA", line="#D99A5C";
+  const V=(inner)=>(<svg width="92" height="70" viewBox="0 0 112 88" aria-hidden="true">{inner}</svg>);
+  if(type==="bowl") return V(<><ellipse cx="56" cy="78" rx="46" ry="7" fill="#FFE4C4"/><path d="M14 40 a42 34 0 0 0 84 0 z" fill={base} stroke={line} strokeWidth="3"/><ellipse cx="56" cy="40" rx="42" ry="8" fill={rim} opacity="0.55"/></>);
+  if(type==="rice") return V(<><path d="M40 8 q4 8 0 14" stroke={line} strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.6"/><path d="M56 6 q4 8 0 14" stroke={line} strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.6"/><path d="M72 8 q4 8 0 14" stroke={line} strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.6"/><ellipse cx="56" cy="78" rx="46" ry="7" fill="#FFE4C4"/><path d="M16 46 a40 32 0 0 0 80 0 z" fill={base} stroke={line} strokeWidth="3"/><ellipse cx="56" cy="46" rx="40" ry="9" fill={rim} opacity="0.5"/></>);
+  if(type==="bagel") return V(<><ellipse cx="56" cy="80" rx="42" ry="6" fill="#FFE4C4" opacity="0.7"/><circle cx="56" cy="46" r="34" fill={base} stroke={line} strokeWidth="3"/><circle cx="56" cy="46" r="12" fill="#FFE4C4" stroke={line} strokeWidth="2"/></>);
+  if(type==="sandwich") return V(<><ellipse cx="56" cy="80" rx="44" ry="6" fill="#FFE4C4" opacity="0.7"/><path d="M18 62 L56 20 L94 62 Z" fill={base} stroke={line} strokeWidth="3" strokeLinejoin="round"/><path d="M26 62 L56 34 L86 62 Z" fill={rim} opacity="0.35"/></>);
+  if(type==="toast") return V(<><ellipse cx="56" cy="80" rx="46" ry="6" fill="#FFE4C4" opacity="0.7"/><rect x="20" y="26" width="72" height="48" rx="14" fill={base} stroke={line} strokeWidth="3"/><rect x="30" y="36" width="52" height="10" rx="5" fill={rim} opacity="0.5"/></>);
+  return V(<><ellipse cx="56" cy="78" rx="46" ry="8" fill="#FFE4C4"/><ellipse cx="56" cy="70" rx="42" ry="14" fill={base} stroke={line} strokeWidth="3"/><ellipse cx="56" cy="66" rx="28" ry="9" fill={rim} opacity="0.4"/></>);
+}
+
+const ALL_TAGS = ["계란류","유제품","빵류","과일류","견과류","채소"];
+const STORAGE_KEY = "roa-breakfast-state-v2";
+
+const todayStr = () => new Date().toISOString().slice(0,10);
+function weekStartStr(){ const d=new Date(); const day=d.getDay(); const diff=day===0?-6:1-day; const m=new Date(d); m.setDate(d.getDate()+diff); return m.toISOString().slice(0,10); }
+const getWeekEatenIds = (h) => { const s=weekStartStr(); return h.filter(x=>x.date>=s).map(x=>x.menuId); };
+function prune(h){ const c=new Date(); c.setDate(c.getDate()-60); const cut=c.toISOString().slice(0,10); return h.filter(x=>x.date>=cut); }
+function calcStreak(h){ const ds=new Set(h.map(x=>x.date)); let s=0; const d=new Date(); while(ds.has(d.toISOString().slice(0,10))){ s++; d.setDate(d.getDate()-1);} return s; }
+
+// localStorage 기반 저장 (배포 환경)
+const store = {
+  load(){ try{ const r=localStorage.getItem(STORAGE_KEY); return r?JSON.parse(r):{excludedTags:[],favorites:[],history:[]}; }catch(e){ return {excludedTags:[],favorites:[],history:[]}; } },
+  save(o){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(o)); return true; }catch(e){ return false; } }
+};
+
+function pickCandidates(pool, ex, fav, weekEaten, count, exclude=[]){
+  const tf = pool.filter(m=>!m.tags.some(t=>ex.includes(t)) && !exclude.includes(m.id));
+  let base = tf.length>0?tf:pool.filter(m=>!exclude.includes(m.id));
+  if(base.length===0) base=pool;
+  const notWk = base.filter(m=>!weekEaten.includes(m.id));
+  const fp = notWk.length>=count?notWk:base;
+  const w=[]; fp.forEach(m=>{ const wt=fav.includes(m.id)?3:1; for(let i=0;i<wt;i++) w.push(m); });
+  const picked=[]; const used=new Set(); let g=0;
+  const uniq = new Set(fp.map(m=>m.id)).size;
+  while(picked.length<count && g<300){ g++; const c=w[Math.floor(Math.random()*w.length)]; if(c&&!used.has(c.id)){ used.add(c.id); picked.push(c);} if(used.size>=uniq) break; }
+  return picked;
+}
+
+function MealTable({records}){
+  if(records.length===0) return <p style={{fontSize:12,color:"#7A5A3F"}}>아직 기록이 없어요.</p>;
+  return (<ul style={{listStyle:"none",margin:0,padding:0}}>
+    {records.map((h,i)=>{ const m=MENU_DB.find(x=>x.id===h.menuId); if(!m) return null;
+      return <li key={i} style={{display:"flex",justifyContent:"space-between",fontSize:12,padding:"6px 0",borderBottom:i<records.length-1?"1px solid #FFE4C4":"none"}}>
+        <span style={{color:"#7A5A3F"}}>{h.date}</span><span style={{color:"#3A2A1C"}}>{m.emoji} {m.name}</span></li>; })}
+  </ul>);
+}
+
+function App(){
+  const [ready,setReady]=useState(false);
+  const [excludedTags,setExcludedTags]=useState([]);
+  const [favorites,setFavorites]=useState([]);
+  const [history,setHistory]=useState([]);
+  const [choices,setChoices]=useState([]);
+  const [selected,setSelected]=useState(null);
+  const [view,setView]=useState("home");
+  const [eatenToday,setEatenToday]=useState(false);
+  const [showRecipe,setShowRecipe]=useState(false);
+  const [toast,setToast]=useState(null);
+
+  useEffect(()=>{
+    const p=store.load(); const ch=prune(p.history||[]);
+    setExcludedTags(p.excludedTags||[]); setFavorites(p.favorites||[]); setHistory(ch);
+    const ate=ch.find(h=>h.date===todayStr());
+    if(ate){ setSelected(MENU_DB.find(m=>m.id===ate.menuId)||MENU_DB[0]); setEatenToday(true); }
+    else { setChoices(pickCandidates(MENU_DB,p.excludedTags||[],p.favorites||[],getWeekEatenIds(ch),3)); }
+    setReady(true);
+  },[]);
+  useEffect(()=>{ setShowRecipe(false); },[selected&&selected.id]);
+  useEffect(()=>{ if(!toast) return; const t=setTimeout(()=>setToast(null),3200); return ()=>clearTimeout(t); },[toast]);
+
+  const persist=useCallback((next)=>{ store.save(next); },[]);
+  const reroll=()=>{ setChoices(pickCandidates(MENU_DB,excludedTags,favorites,getWeekEatenIds(history),3)); setSelected(null); };
+  const toggleTag=(tag)=>{ const n=excludedTags.includes(tag)?excludedTags.filter(t=>t!==tag):[...excludedTags,tag]; setExcludedTags(n); persist({excludedTags:n,favorites,history}); };
+  const toggleFav=(m)=>{ const n=favorites.includes(m.id)?favorites.filter(id=>id!==m.id):[...favorites,m.id]; setFavorites(n); persist({excludedTags,favorites:n,history}); };
+  const confirmEaten=()=>{ if(!selected) return; const t=todayStr(); const n=prune([...history.filter(h=>h.date!==t),{date:t,menuId:selected.id}]); setHistory(n); setEatenToday(true); persist({excludedTags,favorites,history:n}); if(navigator.vibrate) navigator.vibrate(30); setToast({msg:selected.name+" 기록 완료!",undo:true}); };
+  const undoEaten=()=>{ const t=todayStr(); const n=history.filter(h=>h.date!==t); setHistory(n); setEatenToday(false); setSelected(null); setChoices(pickCandidates(MENU_DB,excludedTags,favorites,getWeekEatenIds(n),3)); persist({excludedTags,favorites,history:n}); setToast(null); };
+  const exportData=()=>{ const blob=new Blob([JSON.stringify(store.load(),null,2)],{type:"application/json"}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="로아아침밥_백업_"+todayStr()+".json"; a.click(); URL.revokeObjectURL(url); };
+
+  if(!ready) return <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",color:"#E8590C",fontSize:14}}>불러오는 중…</div>;
+
+  const recentMenus=[...history].reverse().slice(0,7);
+  const weekEatenIds=getWeekEatenIds(history);
+  const streak=calcStreak(history);
+  const card={background:"#FFFFFF"};
+
+  return (
+  <div className="safe-top safe-bottom" style={{maxWidth:448,margin:"0 auto",padding:"0 16px",minHeight:"100vh"}}>
+    {/* header */}
+    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
+      <div style={{display:"flex",alignItems:"center",gap:8}}>
+        <Sun s={20} c="#E8590C"/><h1 className="display-font" style={{fontSize:18,margin:0,color:"#3A2A1C"}}>로아 아침밥</h1>
+      </div>
+      <div style={{display:"flex",gap:8,alignItems:"center"}}>
+        {streak>1 && <div style={{display:"flex",alignItems:"center",padding:"0 10px",height:28,borderRadius:14,fontSize:12,fontWeight:600,background:"#FFE0B2",color:"#B54708"}}>🔥 {streak}일</div>}
+        <button onClick={()=>setView(view==="history"?"home":"history")} aria-label="지난 식단 기록" style={{width:44,height:44,borderRadius:22,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(255,255,255,0.85)",boxShadow:"0 1px 4px rgba(0,0,0,0.08)"}}><History s={16} c="#3A2A1C"/></button>
+        <button onClick={()=>setView(view==="settings"?"home":"settings")} aria-label="설정" style={{width:44,height:44,borderRadius:22,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(255,255,255,0.85)",boxShadow:"0 1px 4px rgba(0,0,0,0.08)"}}><Settings s={16} c="#3A2A1C"/></button>
+      </div>
+    </div>
+
+    {view==="home" && !eatenToday && !selected && (<>
+      <div style={{textAlign:"center",marginBottom:12}}>
+        <div className="display-font" style={{fontSize:16,color:"#3A2A1C"}}>로아가 오늘 먹고 싶은 걸 골라요</div>
+        <div style={{fontSize:12,marginTop:2,color:"#7A5A3F"}}>마음에 드는 아침을 톡 눌러줘</div>
+      </div>
+      <div style={{display:"flex",flexDirection:"column",gap:10,marginBottom:12}}>
+        {choices.map(m=>{ const fav=favorites.includes(m.id);
+          return <button key={m.id} onClick={()=>setSelected(m)} style={{...card,width:"100%",borderRadius:16,padding:12,boxShadow:"0 3px 10px rgba(0,0,0,0.08)",display:"flex",alignItems:"center",gap:12,textAlign:"left"}}>
+            <div style={{position:"relative",flexShrink:0,width:64,display:"flex",alignItems:"center",justifyContent:"center"}}>
+              <PlateArt type={m.plateType}/><span style={{position:"absolute",left:"50%",transform:"translateX(-50%)",fontSize:26,top:6}}>{m.emoji}</span>
+            </div>
+            <div style={{flex:1,minWidth:0}}>
+              <div className="display-font" style={{fontSize:16,color:"#3A2A1C",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{m.name}</div>
+              <div style={{display:"flex",gap:10,fontSize:12,marginTop:2,color:"#7A5A3F"}}>
+                <span style={{display:"flex",alignItems:"center",gap:2}}><Flame s={12} c="#E8590C"/>{m.kcal}</span>
+                <span style={{display:"flex",alignItems:"center",gap:2}}><Beef s={12} c="#E8590C"/>{m.protein}g</span>
+                <span style={{display:"flex",alignItems:"center",gap:2}}><Clock s={12} c="#E8590C"/>{m.minutes}분</span>
+              </div>
+            </div>
+            {fav && <Star s={16} c="#FFC145" fill="#FFC145"/>}
+          </button>; })}
+      </div>
+      <button onClick={reroll} style={{...card,width:"100%",borderRadius:12,padding:"12px 0",display:"flex",alignItems:"center",justifyContent:"center",gap:8,fontSize:14,fontWeight:500,color:"#3A2A1C",boxShadow:"0 1px 4px rgba(0,0,0,0.06)"}}><RotateCcw s={16}/> 다른 메뉴 보기</button>
+    </>)}
+
+    {view==="home" && !eatenToday && selected && (<>
+      <div style={{position:"relative",marginBottom:12}}>
+        <div style={{position:"absolute",inset:0,borderRadius:28,filter:"blur(32px)",opacity:0.5,background:"radial-gradient(circle at 30% 20%, #FFC145, transparent 60%)"}}/>
+        <div style={{position:"relative",borderRadius:28,padding:20,boxShadow:"0 8px 24px rgba(0,0,0,0.12)",background:"#FFFFFF"}}>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
+            <button onClick={()=>setSelected(null)} style={{fontSize:12,color:"#7A5A3F",background:"none"}}>← 다시 고르기</button>
+            <button onClick={()=>toggleFav(selected)} aria-label="즐겨찾기" style={{width:36,height:36,display:"flex",alignItems:"center",justifyContent:"center",background:"none"}}><Star s={20} c="#FFC145" fill={favorites.includes(selected.id)?"#FFC145":"none"}/></button>
+          </div>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"center",padding:"4px 0",position:"relative"}}>
+            <PlateArt type={selected.plateType}/><span style={{position:"absolute",left:"50%",transform:"translateX(-50%)",fontSize:32,top:6}}>{selected.emoji}</span>
+          </div>
+          <h2 className="display-font" style={{fontSize:20,textAlign:"center",margin:"0 0 8px",color:"#3A2A1C"}}>{selected.name}</h2>
+          <div style={{display:"flex",justifyContent:"center",gap:12,fontSize:12,marginBottom:8,color:"#7A5A3F"}}>
+            <span style={{display:"flex",alignItems:"center",gap:4}}><Flame s={14} c="#E8590C"/>{selected.kcal}kcal</span>
+            <span style={{display:"flex",alignItems:"center",gap:4}}><Beef s={14} c="#E8590C"/>단백질 {selected.protein}g</span>
+            <span style={{display:"flex",alignItems:"center",gap:4}}><Clock s={14} c="#E8590C"/>{selected.minutes}분</span>
+          </div>
+          <div style={{borderRadius:12,padding:10,background:"#FFF6EA"}}>
+            <div style={{fontSize:11,marginBottom:2,color:"#B54708"}}>재료</div>
+            <div style={{fontSize:12,color:"#3A2A1C"}}>{selected.ingredients.join(" · ")}</div>
+          </div>
+          <button onClick={()=>setShowRecipe(s=>!s)} aria-expanded={showRecipe} style={{width:"100%",display:"flex",alignItems:"center",justifyContent:"center",gap:4,fontSize:12,margin:"8px 0 0",padding:"6px 0",background:"none",color:"#B54708"}}>레시피 {showRecipe?"접기":"보기"} {showRecipe?<ChevronUp s={14}/>:<ChevronDown s={14}/>}</button>
+          {showRecipe && <div style={{borderRadius:12,padding:10,background:"#FFF6EA"}}>
+            <ol style={{margin:0,padding:0,listStyle:"none",display:"flex",flexDirection:"column",gap:4}}>
+              {selected.steps.map((st,i)=><li key={i} style={{fontSize:12,display:"flex",gap:8,color:"#3A2A1C"}}><span style={{flexShrink:0,width:16,height:16,borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,color:"#fff",background:"#E8590C"}}>{i+1}</span><span style={{paddingTop:2}}>{st}</span></li>)}
+            </ol>
+          </div>}
+        </div>
+      </div>
+      <button onClick={confirmEaten} className="display-font" style={{width:"100%",borderRadius:12,padding:"14px 0",display:"flex",alignItems:"center",justifyContent:"center",gap:8,fontWeight:500,color:"#fff",fontSize:16,background:"#E8590C",boxShadow:"0 4px 12px rgba(232,89,12,0.3)"}}><Check s={16} c="#fff"/> 이걸로 먹었어요</button>
+    </>)}
+
+    {view==="home" && eatenToday && selected && (<>
+      <div style={{...card,borderRadius:24,padding:16,boxShadow:"0 4px 14px rgba(0,0,0,0.1)",marginBottom:12,display:"flex",alignItems:"center",gap:12}}>
+        <div style={{position:"relative",flexShrink:0,width:56,display:"flex",alignItems:"center",justifyContent:"center"}}>
+          <PlateArt type={selected.plateType}/><span style={{position:"absolute",left:"50%",transform:"translateX(-50%)",fontSize:22,top:5}}>{selected.emoji}</span>
+        </div>
+        <div style={{flex:1}}>
+          <div style={{fontSize:11,color:"#B54708"}}>오늘 로아가 먹은 아침{streak>1?" · 🔥"+streak+"일째":""}</div>
+          <div className="display-font" style={{fontSize:18,color:"#3A2A1C"}}>{selected.name}</div>
+        </div>
+        <div style={{width:32,height:32,borderRadius:16,display:"flex",alignItems:"center",justifyContent:"center",background:"#DFF3D3"}}><Check s={20} c="#4E8A2E"/></div>
+      </div>
+      <button onClick={undoEaten} style={{...card,width:"100%",borderRadius:12,padding:"10px 0",display:"flex",alignItems:"center",justifyContent:"center",gap:8,fontSize:12,color:"#7A5A3F",boxShadow:"0 1px 4px rgba(0,0,0,0.06)",marginBottom:12}}><Undo2 s={14}/> 기록 취소하고 다시 고르기</button>
+      <div style={{...card,borderRadius:24,padding:16,boxShadow:"0 4px 14px rgba(0,0,0,0.1)"}}>
+        <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:8}}><Sparkles s={16} c="#E8590C"/><span style={{fontSize:12,color:"#B54708"}}>지난 식단표</span></div>
+        <MealTable records={recentMenus}/>
+      </div>
+    </>)}
+
+    {view==="settings" && (
+      <div style={{...card,borderRadius:24,padding:20,boxShadow:"0 8px 24px rgba(0,0,0,0.12)"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
+          <h3 className="display-font" style={{fontSize:16,margin:0,color:"#3A2A1C"}}>로아가 안 먹는 재료</h3>
+          <button onClick={()=>setView("home")} aria-label="닫기" style={{width:36,height:36,display:"flex",alignItems:"center",justifyContent:"center",background:"none"}}><X s={16} c="#7A5A3F"/></button>
+        </div>
+        <p style={{fontSize:12,margin:"0 0 12px",color:"#7A5A3F"}}>선택한 카테고리가 들어간 메뉴는 추천에서 빠져요.</p>
+        <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+          {ALL_TAGS.map(tag=>{ const a=excludedTags.includes(tag);
+            return <button key={tag} onClick={()=>toggleTag(tag)} style={{padding:"8px 16px",borderRadius:20,fontSize:12,fontWeight:500,background:a?"#E8590C":"#FFF6EA",color:a?"#fff":"#3A2A1C"}}>{tag}</button>; })}
+        </div>
+        {excludedTags.length>=4 && <p style={{fontSize:11,marginTop:12,color:"#B54708"}}>제외 재료가 많아 추천 폭이 좁아졌어요. 몇 개는 풀어주는 걸 추천해요.</p>}
+        <div style={{marginTop:20,paddingTop:16,borderTop:"1px solid #FFE4C4"}}>
+          <button onClick={exportData} style={{width:"100%",borderRadius:12,padding:"12px 0",display:"flex",alignItems:"center",justifyContent:"center",gap:8,fontSize:13,fontWeight:500,background:"#FFF6EA",color:"#3A2A1C"}}><Download s={16} c="#B54708"/> 기록 백업 파일 내려받기</button>
+          <p style={{fontSize:11,marginTop:8,color:"#7A5A3F",lineHeight:1.5}}>기록은 이 기기·이 브라우저에만 저장돼요. 폰을 바꾸거나 방문기록을 지우면 사라질 수 있으니 가끔 백업해 두면 안심이에요.</p>
+        </div>
+      </div>
+    )}
+
+    {view==="history" && (
+      <div style={{...card,borderRadius:24,padding:20,boxShadow:"0 8px 24px rgba(0,0,0,0.12)"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
+          <h3 className="display-font" style={{fontSize:16,margin:0,color:"#3A2A1C"}}>최근 아침 기록</h3>
+          <button onClick={()=>setView("home")} aria-label="닫기" style={{width:36,height:36,display:"flex",alignItems:"center",justifyContent:"center",background:"none"}}><X s={16} c="#7A5A3F"/></button>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:12}}>
+          <div style={{borderRadius:12,padding:12,background:"#FFF6EA"}}><div style={{fontSize:11,color:"#B54708"}}>이번 주 로테이션</div><div className="display-font" style={{fontSize:18,color:"#3A2A1C"}}>{weekEatenIds.length}<span style={{fontSize:12,color:"#7A5A3F"}}> / {MENU_DB.length}</span></div></div>
+          <div style={{borderRadius:12,padding:12,background:"#FFF6EA"}}><div style={{fontSize:11,color:"#B54708"}}>연속 기록</div><div className="display-font" style={{fontSize:18,color:"#3A2A1C"}}>🔥 {streak}<span style={{fontSize:12,color:"#7A5A3F"}}> 일</span></div></div>
+        </div>
+        <MealTable records={recentMenus}/>
+      </div>
+    )}
+
+    {toast && <div className="toast-bottom" style={{position:"fixed",left:"50%",transform:"translateX(-50%)",zIndex:50,display:"flex",alignItems:"center",gap:12,padding:"12px 16px",borderRadius:16,boxShadow:"0 8px 24px rgba(0,0,0,0.2)",background:"#3A2A1C"}}>
+      <span style={{fontSize:12,color:"#fff"}}>{toast.msg}</span>
+      {toast.undo && <button onClick={undoEaten} style={{fontSize:12,fontWeight:600,color:"#FFC145",background:"none"}}>되돌리기</button>}
+    </div>}
+  </div>);
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+
+// 서비스워커 등록 (오프라인 지원)
+if("serviceWorker" in navigator){ window.addEventListener("load",()=>{ navigator.serviceWorker.register("./service-worker.js").catch(()=>{}); }); }
+</script>
+</body>
+</html>
